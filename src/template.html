@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Battleship</title>
+    </head>
+    <body>
+        <div id="topBar">
+            <div id="titleBar">
+                <h1 id="title">BATTLESHIP</h1>
+                <h2 id="yapforTitle">-- GOTHAM HARBOR · NAVAL DIVISION --</h2>
+            </div>
+            <div id="tagLine" class="status">
+                <span id="glowingDot"></span>
+                <span id="rest">Deploy the Carrier</span>
+            </div>
+            <div id="fleet">
+                <p>YOUR FLEET</p>
+                <hr />
+                <div id="fleetItems">
+                    <div id="carrier">
+                        <span class="box"></span><span class="box"></span
+                        ><span class="box"></span><span class="box"></span
+                        ><span class="box"></span>
+                        <span>Carrier</span>
+                    </div>
+                    <div id="battleship">
+                        <span class="box"></span><span class="box"></span
+                        ><span class="box"></span><span class="box"></span>
+                        <span>Battleship</span>
+                    </div>
+                    <div id="cruiser">
+                        <span class="box"></span><span class="box"></span
+                        ><span class="box"></span>
+                        <span>Cruiser</span>
+                    </div>
+                    <div id="submarine">
+                        <span class="box"></span><span class="box"></span
+                        ><span class="box"></span>
+                        <span>Submarine</span>
+                    </div>
+                    <div id="destroyer">
+                        <span class="box"></span><span class="box"></span>
+                        <span>Destroyer</span>
+                    </div>
+                </div>
+            </div>
+            <div id="controlButtons">
+                <button id="rotate">Rotate Axis</button>
+                <button id="engage">Engage</button>
+            </div>
+        </div>
+        <div id="grids">
+            <div class="boardWrap">
+                <span class="boardTitle" id="userBoardTitle">YOUR FLEET</span>
+                <div class="grids" id="userBoard"></div>
+            </div>
+            <div class="boardWrap">
+                <span class="boardTitle" id="oppBoardTitle">ENEMY FLEET</span>
+                <div class="grids" id="oppBoard"></div>
+            </div>
+        </div>
+        <div id="gameOverOverlay" class="hidden">
+            <div class="overlayCard">
+                <h2 id="gameOverTitle">Game Over</h2>
+                <p id="gameOverMessage">Player X wins!</p>
+                <button id="newGameButton">New Game</button>
+            </div>
+        </div>
+    </body>
+</html>
