@@ -1,5 +1,9 @@
 import Gameboard from "./Gameboard.js";
-import { canAttackCell, resolveAttackTarget } from "./uiControls.js";
+import {
+    canAttackCell,
+    resolveAttackTarget,
+    shouldProcessPlacement,
+} from "./uiControls.js";
 
 describe("placement and battle phase behavior", () => {
     test("placement should not trigger attacks on the opponent board", () => {
@@ -63,6 +67,24 @@ describe("placement and battle phase behavior", () => {
             targetGridID: "userBoard",
             targetBoard: player1Board,
         });
+    });
+
+    test("battle phase should block placement logic on active grids", () => {
+        const battleGrid = {
+            dataset: { phase: "battle" },
+            classList: {
+                contains: (className) => className === "activeBoard",
+            },
+        };
+        const placementGrid = {
+            dataset: { phase: "placement" },
+            classList: {
+                contains: (className) => className === "activeBoard",
+            },
+        };
+
+        expect(shouldProcessPlacement(battleGrid)).toBe(false);
+        expect(shouldProcessPlacement(placementGrid)).toBe(true);
     });
 
     test("already-targeted cells should not accept another attack", () => {

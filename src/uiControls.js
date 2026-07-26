@@ -60,7 +60,7 @@ export default function hoverAndStuff(
     setThisBoardState(isPlacementActive);
 
     grid.addEventListener("mouseover", (event) => {
-        if (!isActiveBoard()) return;
+        if (!shouldProcessPlacement(grid)) return;
         clearPreview();
         const cell = event.target.closest(".gridCell");
         if (!cell) return;
@@ -69,7 +69,7 @@ export default function hoverAndStuff(
     });
 
     grid.addEventListener("click", (event) => {
-        if (!isActiveBoard()) return;
+        if (!shouldProcessPlacement(grid)) return;
 
         const ship = getCurrentShip();
         if (!ship) return;
@@ -119,6 +119,14 @@ export function setBoardState(gridOrID, isActive) {
     grid.classList.toggle("inactiveBoard", !isActive);
 }
 
+export function shouldProcessPlacement(grid) {
+    if (!grid) return false;
+    return (
+        grid.dataset?.phase !== "battle" &&
+        grid.classList.contains("activeBoard")
+    );
+}
+
 export function clearBoardHighlights(divID) {
     const grid = document.getElementById(divID);
     if (!grid) return;
@@ -166,6 +174,40 @@ export function resolveAttackTarget(activePlayer, player1Board, player2Board) {
     };
 }
 
+export function applyAttack({
+    targetGridID,
+    targetBoard,
+    row,
+    col,
+    onTurnChange,
+    onGameOver,
+}) {
+    const targetGrid = document.getElementById(targetGridID);
+    const targetCell = targetGrid?.querySelector(`[id="[${row},${col}]"`);
+
+    if (!canAttackCell(targetCell)) {
+        return null;
+    }
+
+    const result = targetBoard.receiveAttack([row, col]);
+    targetCell?.classList.remove("placementCell");
+    targetCell?.style.removeProperty("background-color");
+
+    if (result === "miss") {
+        targetCell?.classList.add("missedShot");
+    } else if (result === "hit") {
+        targetCell?.classList.add("hitShot");
+    }
+
+    if (targetBoard.allSunk()) {
+        onGameOver?.();
+        return result;
+    }
+
+    onTurnChange?.();
+    return result;
+}
+
 export function attachBattleControls({
     attackingGridID,
     targetGridID,
@@ -186,29 +228,15 @@ export function attachBattleControls({
             targetGridID: currentTargetGridID,
             targetBoard: currentTargetBoard,
         } = context;
-        const targetGrid = document.getElementById(currentTargetGridID);
-        const targetCell = targetGrid?.querySelector(`[id="[${row},${col}]"`);
 
-        if (!canAttackCell(targetCell)) {
-            return;
-        }
-
-        const result = currentTargetBoard.receiveAttack([row, col]);
-        targetCell?.classList.remove("placementCell");
-        targetCell?.style.removeProperty("background-color");
-
-        if (result === "miss") {
-            targetCell?.classList.add("missedShot");
-        } else if (result === "hit") {
-            targetCell?.classList.add("hitShot");
-        }
-
-        if (currentTargetBoard.allSunk()) {
-            onGameOver?.();
-            return;
-        }
-
-        onTurnChange?.();
+        applyAttack({
+            targetGridID: currentTargetGridID,
+            targetBoard: currentTargetBoard,
+            row,
+            col,
+            onTurnChange,
+            onGameOver,
+        });
     };
 
     attackingGrid.addEventListener("click", (event) => {
